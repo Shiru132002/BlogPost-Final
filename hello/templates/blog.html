@@ -1,0 +1,184 @@
+{% extends 'user/authenticated_base.html' %}
+{% load static %}
+
+{% block title %}{% if post %}{{ post.title }}{% else %}MyBlog{% endif %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'blog.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="wp-blog-detail">
+  <div class="wp-blog-container">
+    <!-- Main Post Content -->
+    <div class="wp-post-detail">
+      {% if post %}
+        <h1 class="wp-post-detail-title">{{ post.title }}</h1>
+        
+        <div class="wp-post-detail-meta">
+          <span class="wp-post-author">By {{ post.author.first_name|default:post.author.username }}</span>
+          <span class="wp-meta-separator">·</span>
+          <span>{{ post.created_at|date:"F j, Y" }}</span>
+          {% if post.category %}
+          <span class="wp-meta-separator">·</span>
+          <span class="wp-entry-category">{{ post.category }}</span>
+          {% endif %}
+        </div>
+
+        {% if post.image or post.image_url %}
+        <div class="wp-post-detail-image">
+          {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}">
+          {% elif post.image_url %}
+            <img src="{{ post.image_url }}" alt="{{ post.title }}">
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="wp-post-detail-content">
+          {{ post.content|linebreaks|safe }}
+        </div>
+
+        <!-- Comment Section -->
+        <div class="wp-comment-section">
+          <!-- Comments Display Area -->
+          <div class="wp-comments-list">
+            <!-- Comments will be displayed here -->
+          </div>
+
+          <!-- Comment Button and Form -->
+          <button class="wp-comment-btn" onclick="toggleCommentForm()">💬 Comments</button>
+          <div class="wp-comment-form-container" style="display: none;">
+            <form class="wp-comment-form" id="commentForm" onsubmit="handleCommentSubmit(event)">
+              {% csrf_token %}
+              <textarea class="wp-comment-textarea" id="commentText" placeholder="Write your comment here..." required></textarea>
+              <div class="wp-comment-actions">
+                <button type="button" class="wp-comment-cancel" onclick="toggleCommentForm()">Cancel</button>
+                <button type="submit" class="wp-comment-submit">Submit</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Social Sharing -->
+        <div class="wp-social-sharing">
+          <p class="wp-social-label">Share this:</p>
+          <div class="wp-social-buttons">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="wp-social-btn wp-facebook" title="Share on Facebook">Facebook</a>
+            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ post.title|urlencode }}" target="_blank" class="wp-social-btn wp-twitter" title="Share on X">X</a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri }}" target="_blank" class="wp-social-btn wp-linkedin" title="Share on LinkedIn">LinkedIn</a>
+            <a href="https://reddit.com/submit?url={{ request.build_absolute_uri }}&title={{ post.title|urlencode }}" target="_blank" class="wp-social-btn wp-reddit" title="Share on Reddit">Reddit</a>
+          </div>
+        </div>
+
+      {% else %}
+        <!-- Blog Listing View -->
+        <div class="wp-blog-header">
+          <div class="wp-blog-header-content">
+            <h1 class="wp-blog-title">MyBlog</h1>
+            <p class="wp-blog-subtitle">Tips, Stories, Events & Culture</p>
+          </div>
+        </div>
+
+        <div class="wp-blog-content">
+          {% if blog_posts %}
+            {% for blog_post in blog_posts %}
+            <article class="wp-blog-entry">
+              <div class="wp-blog-entry-image">
+                {% if blog_post.image %}
+                  <a href="{% url 'blog_detail' blog_post.id %}"><img src="{{ blog_post.image.url }}" alt="{{ blog_post.title }}"></a>
+                {% elif blog_post.image_url %}
+                  <a href="{% url 'blog_detail' blog_post.id %}"><img src="{{ blog_post.image_url }}" alt="{{ blog_post.title }}"></a>
+                {% else %}
+                  <a href="{% url 'blog_detail' blog_post.id %}"><div class="wp-no-image-placeholder">No Image</div></a>
+                {% endif %}
+              </div>
+              <div class="wp-blog-entry-content">
+                <h2 class="wp-blog-entry-title">
+                  <a href="{% url 'blog_detail' blog_post.id %}">{{ blog_post.title }}</a>
+                </h2>
+                <div class="wp-blog-entry-meta">
+                  <span class="wp-entry-author">By {{ blog_post.author.first_name|default:blog_post.author.username }}</span>
+                  <span class="wp-entry-separator">·</span>
+                  <span>{{ blog_post.created_at|date:"F j, Y" }}</span>
+                </div>
+                {% if blog_post.category %}
+                <span class="wp-entry-category">{{ blog_post.category }}</span>
+                {% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          {% else %}
+            <div class="wp-no-posts">
+              <p>No blog posts available yet.</p>
+              {% if user.is_authenticated %}
+              <a href="{% url 'newblog' %}" class="wp-button">Create Your First Post</a>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="wp-blog-sidebar">
+      {% if post %}
+        <!-- Related Reading for Single Post -->
+        <div class="wp-sidebar-widget">
+          <h3 class="wp-widget-title">Related Reading</h3>
+          {% if blog_posts %}
+            {% for related_post in blog_posts %}
+              {% if related_post.id != post.id %}
+              <div class="wp-trending-item">
+                <a href="{% url 'blog_detail' related_post.id %}">{{ related_post.title|truncatewords:10 }}</a>
+                <div class="wp-trending-meta">
+                  <span>{{ related_post.created_at|date:"M j, Y" }}</span>
+                </div>
+              </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <p class="wp-newsletter-text">No related posts available.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <!-- Categories Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Categories</h3>
+        <div class="wp-categories-list">
+          {% if blog_posts %}
+            {% for blog_post in blog_posts %}
+              {% if blog_post.category %}
+                <a href="#" class="wp-category-tag">{{ blog_post.category }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Newsletter Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Don't miss a thing</h3>
+        <p class="wp-newsletter-text">Sign up for the newsletter to get news, updates, and all the latest articles straight to your inbox.</p>
+        <form class="wp-newsletter-form" action="#" method="post">
+          {% csrf_token %}
+          <input type="email" name="email" placeholder="Email Address" required>
+          <button type="submit" class="wp-button-subscribe">Subscribe</button>
+        </form>
+      </div>
+
+      <!-- CTA Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Start building your website</h3>
+        <p class="wp-cta-text">These key considerations and questions offer a useful starting point for further discussion.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'newblog' %}" class="wp-button">Create New Post</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="wp-button">Get Started</a>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

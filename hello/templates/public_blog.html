@@ -1,0 +1,83 @@
+{% extends 'user/design.html' %}
+{% load static %}
+
+{% block title %}{% if post %}{{ post.title }}{% else %}Blog{% endif %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'blog.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Main Blog Section -->
+  <div class="main-blog">
+    {% if post %}
+      <h2>{{ post.title }}</h2>
+      
+      <div class="post-meta">
+        <span>{{ post.created_at|date:"F j, Y" }}</span>
+        <span class="separator">|</span>
+        <span>By {{ post.author.first_name|default:post.author.username }}</span>
+        {% if post.category %}
+        <span class="separator">|</span>
+        <span class="category">{{ post.category }}</span>
+        {% endif %}
+      </div>
+      
+      <div class="gray-box">
+        {% if post.image %}
+          <img src="{{ post.image.url }}" alt="{{ post.title }}" class="full-cover">
+        {% elif post.image_url %}
+          <img src="{{ post.image_url }}" alt="{{ post.title }}" class="full-cover">
+        {% else %}
+          <img src="{% static 'image/eugene.jpeg' %}" alt="{{ post.title }}" class="full-cover">
+        {% endif %}
+      </div>
+      
+      <div class="post-content">
+        {{ post.content|linebreaks|safe }}
+      </div>
+    {% else %}
+      <h2>No Posts Available</h2>
+      <div class="gray-box">
+        <div class="user-icon"></div>
+      </div>
+      <p class="no-posts">Please log in to view blog posts.</p>
+      <div class="login-cta-container">
+        <a href="{% url 'login' %}" class="login-cta-button">Log in to View Posts</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar Section -->
+  <div class="sidebar">
+    <h3 class="sidebar-title">Related Posts</h3>
+    {% if all_posts %}
+      {% for related_post in all_posts %}
+        {% if not post or related_post.id != post.id %}
+        <a href="{% url 'blog_detail' related_post.id %}" class="post-link">
+          <div class="post-card">
+            {% if related_post.image %}
+              <div class="post-thumb" style="background-image: url('{{ related_post.image.url }}');"></div>
+            {% elif related_post.image_url %}
+              <div class="post-thumb" style="background-image: url('{{ related_post.image_url }}');"></div>
+            {% else %}
+              <div class="gray-box"></div>
+            {% endif %}
+            <div class="post-card-content">
+              <div class="post-title-text">{{ related_post.title|truncatewords:8 }}</div>
+              <div class="post-meta-small">
+                {{ related_post.created_at|date:"M j, Y" }}
+                {% if related_post.category %} • {{ related_post.category }}{% endif %}
+              </div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      <div class="no-posts">No related posts available. <a href="{% url 'login' %}">Log in</a> to see posts.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

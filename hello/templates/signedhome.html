@@ -1,0 +1,150 @@
+{% extends 'user/authenticated_base.html' %}
+{% load static %}
+
+{% block title %}MyBlog{% endblock %}
+
+{% block content %}
+<div class="wp-blog-wrapper">
+  <!-- Blog Header -->
+  <div class="wp-blog-header">
+    <div class="wp-blog-header-content">
+      <h1 class="wp-blog-title">MyBlog</h1>
+      <p class="wp-blog-subtitle">Tips, Stories, Events & Culture</p>
+      <!-- Search Bar -->
+      <form class="wp-search-form" method="GET" action="{% url 'search' %}">
+        <div class="wp-search-container">
+          <input type="text" name="q" class="wp-search-input" placeholder="Search posts..." value="">
+          <button type="submit" class="wp-search-button">Search</button>
+        </div>
+      </form>
+    </div>
+    </div>
+
+  <!-- Main Content -->
+  <div class="wp-blog-main-container">
+    <div class="wp-blog-container">
+      <!-- Featured Post Section -->
+      {% if all_posts %}
+        {% if all_posts.0 %}
+          <div class="wp-featured-post">
+            <div class="wp-featured-label">FEATURED</div>
+            <a href="{% url 'blog_detail' all_posts.0.id %}" class="wp-featured-link">
+              <div class="wp-featured-image">
+                {% if all_posts.0.image %}
+                  <img src="{{ all_posts.0.image.url }}" alt="{{ all_posts.0.title }}">
+                {% elif all_posts.0.image_url %}
+                  <img src="{{ all_posts.0.image_url }}" alt="{{ all_posts.0.title }}">
+                {% else %}
+                  <div class="wp-no-image-placeholder">No Image</div>
+                {% endif %}
+              </div>
+              <div class="wp-featured-content">
+                <h2 class="wp-featured-title">{{ all_posts.0.title }}</h2>
+                <p class="wp-featured-excerpt">{{ all_posts.0.content|truncatewords:30|striptags }}</p>
+                <div class="wp-featured-meta">
+                  <span class="wp-entry-author">By {{ all_posts.0.author.first_name|default:all_posts.0.author.username }}</span>
+                  <span class="wp-meta-separator">·</span>
+                  <span>{{ all_posts.0.created_at|date:"F j, Y" }}</span>
+                  {% if all_posts.0.category %}
+                  <span class="wp-meta-separator">·</span>
+                  <span class="wp-entry-category">{{ all_posts.0.category }}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          </div>
+        {% endif %}
+
+        <!-- Blog Posts Listing -->
+        <div class="wp-blog-content">
+          {% for post in all_posts|slice:"1:" %}
+          <article class="wp-blog-entry">
+            <div class="wp-blog-entry-image">
+              <a href="{% url 'blog_detail' post.id %}">
+                {% if post.image %}
+                  <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                {% elif post.image_url %}
+                  <img src="{{ post.image_url }}" alt="{{ post.title }}">
+                {% else %}
+                  <div class="wp-no-image-placeholder">No Image</div>
+                {% endif %}
+              </a>
+            </div>
+            <div class="wp-blog-entry-content">
+              <h2 class="wp-blog-entry-title">
+                <a href="{% url 'blog_detail' post.id %}">{{ post.title }}</a>
+              </h2>
+              <div class="wp-blog-entry-meta">
+                <span class="wp-entry-author">By {{ post.author.first_name|default:post.author.username }}</span>
+                <span class="wp-entry-separator">·</span>
+                <span>{{ post.created_at|date:"F j, Y" }}</span>
+                {% if post.category %}
+                <span class="wp-entry-separator">·</span>
+                <span class="wp-entry-category">{{ post.category }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="wp-no-posts">
+          <p>No blog posts available yet.</p>
+          <a href="{% url 'newblog' %}" class="wp-button">Create Your First Post</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="wp-blog-sidebar">
+      <!-- Trending Now Widget -->
+      {% if all_posts %}
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Trending now</h3>
+        {% for post in all_posts|slice:"1:5" %}
+        <div class="wp-trending-item">
+          <a href="{% url 'blog_detail' post.id %}">{{ post.title|truncatewords:12 }}</a>
+          <div class="wp-trending-meta">
+            <span>{{ post.created_at|date:"F j, Y" }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Categories Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Categories</h3>
+        <div class="wp-categories-nav">
+          <a href="#" class="wp-category-link active">All</a>
+          {% if all_posts %}
+            {% for post in all_posts %}
+              {% if post.category %}
+                <a href="#" class="wp-category-link">{{ post.category }}</a>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Newsletter Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Don't miss a thing</h3>
+        <p class="wp-newsletter-text">Sign up for the WordPress.com newsletter to get news, updates, and all the latest articles straight to your inbox.</p>
+        <form class="wp-newsletter-form" action="#" method="post">
+          {% csrf_token %}
+          <input type="email" name="email" placeholder="Email Address" required>
+          <button type="submit" class="wp-button-subscribe">Subscribe</button>
+        </form>
+      </div>
+
+      <!-- CTA Widget -->
+      <div class="wp-sidebar-widget">
+        <h3 class="wp-widget-title">Create your new blog or website for free</h3>
+        <p class="wp-cta-text">These key considerations and questions offer a useful starting point for further discussion.</p>
+        <a href="{% url 'newblog' %}" class="wp-button">Start building</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}MyBlog{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'signedhome.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <!-- HEADER -->
+  <header>
+    <a href="{% url 'signedhome' %}" class="logo">MyBlog</a>
+    <nav>
+      <a href="{% url 'signedhome' %}">Home</a>
+      <a href="{% url 'newblog' %}">Create</a>
+      <a href="{% url 'about' %}">About</a>
+
+      <div class="profile-container">
+        <img src="{% static 'image/eugene.jpeg' %}" alt="Profile" class="profile-pic" id="profilePic">
+        <div class="dropdown-menu" id="dropdownMenu">
+          <a href="{% url 'profile' %}">My Profile</a>
+          <a href="{% url 'settings' %}">Settings</a>
+          <a href="#" id="logoutBtn">Logout</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 MyBlog. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Set logout URL for base.js
+    document.addEventListener('DOMContentLoaded', function() {
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.dataset.logoutUrl = "{% url 'logout' %}";
+      }
+    });
+  </script>
+  <script src="{% static 'base.js' %}" defer></script>
+</body>
+</html>

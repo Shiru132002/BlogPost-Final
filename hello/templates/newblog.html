@@ -1,0 +1,53 @@
+{% extends 'user/authenticated_base.html' %}
+{% load static %}
+{% block title %}Create Blog{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'newblog.css' %}">
+<script src="{% static 'newblog.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  <!-- Page Title -->
+  <h2>Create Blog</h2>
+
+  <!-- Blog Editor -->
+  <div class="editor-container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <button type="button" class="toolbar-btn" id="boldBtn" title="Bold"><b>B</b></button>
+      <button type="button" class="toolbar-btn" id="italicBtn" title="Italic"><i>i</i></button>
+      <button type="button" class="toolbar-btn" id="underlineBtn" title="Underline"><u>U</u></button>
+      <button type="button" class="toolbar-btn" id="textSizeBtn" title="Text Size"><span class="toolbar-icon-large">T</span></button>
+      <button type="button" class="toolbar-btn" id="alignBtn" title="Alignment"><span class="toolbar-icon-large">A</span></button>
+    </div>
+
+    <!-- Editor -->
+    <form method="post" enctype="multipart/form-data" class="editor">
+      {% csrf_token %}
+      <input type="text" name="title" placeholder="Title" required />
+      
+      <div class="upload-area">
+        <img src="https://cdn-icons-png.flaticon.com/512/149/149091.png" alt="Upload Icon" id="uploadIcon" />
+        <p>Drag & drop to upload cover image</p>
+        <input type="file" name="image" id="imageInput" accept="image/*" class="hidden-input" />
+        <input type="url" name="image_url" id="imageUrlInput" placeholder="Or enter image URL" class="hidden-input url-input" />
+        <button type="button" id="selectImageBtn">Select from device</button>
+        <button type="button" id="useUrlBtn" class="url-toggle-btn">Use URL instead</button>
+      </div>
+      
+      <div class="category-input">
+        <input type="text" name="category" placeholder="Category (optional)" />
+      </div>
+      
+      <div id="contentEditor" contenteditable="true" class="content-editor" placeholder="Write your blog content here..."></div>
+      <textarea name="content" id="contentTextarea" class="hidden-input" required></textarea>
+      
+      <div class="editor-actions">
+        <button type="submit" class="btn-upload">Publish Post</button>
+        <button type="button" class="btn-save-draft">Save as Draft</button>
+      </div>
+    </form>
+  </div>
+  </div>
+{% endblock %}

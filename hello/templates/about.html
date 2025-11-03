@@ -1,0 +1,159 @@
+{% extends 'user/authenticated_base.html' %}
+{% load static %}
+
+{% block title %}About - MyBlog{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'about.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="about-container">
+  <!-- Hero Section -->
+  <section class="about-hero">
+    <div class="about-hero-content">
+      <h1 class="about-title">About MyBlog</h1>
+      <p class="about-subtitle">Empowering creators to share their stories with the world</p>
+    </div>
+  </section>
+
+  <!-- Mission Section -->
+  <section class="about-section">
+    <div class="about-content">
+      <div class="about-text">
+        <h2 class="section-title">Our Mission</h2>
+        <p class="section-description">
+          At MyBlog, we believe everyone has a story worth telling. Our mission is to provide a platform where writers, 
+          bloggers, and content creators can express themselves freely, connect with their audience, and build meaningful 
+          communities around their content.
+        </p>
+        <p class="section-description">
+          We're committed to creating an intuitive, flexible, and powerful blogging platform that puts creators first. 
+          Whether you're a seasoned blogger or just starting out, MyBlog provides the tools you need to bring your ideas to life.
+        </p>
+      </div>
+      <div class="about-image">
+        <img src="{% static 'image/Messenger_creation_DC3E7267-F871-462A-A3D4-C0917CF35B28.jpeg' %}" alt="Our Mission" class="section-img">
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="about-section alt-bg">
+    <div class="about-content reverse">
+      <div class="about-image">
+        <img src="{% static 'image/Messenger_creation_D5912FEB-C7EB-43E2-B95E-CA0717168838.jpeg' %}" alt="Features" class="section-img">
+      </div>
+      <div class="about-text">
+        <h2 class="section-title">Why Choose MyBlog?</h2>
+        <div class="features-list">
+          <div class="feature-item">
+            <div class="feature-icon">✏️</div>
+            <div class="feature-content">
+              <h3 class="feature-title">Simple Publishing</h3>
+              <p class="feature-description">Get started in minutes with our intuitive editor. Focus on writing, not technical complexity.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🎨</div>
+            <div class="feature-content">
+              <h3 class="feature-title">Beautiful Design</h3>
+              <p class="feature-description">Choose from beautiful, customizable themes that make your content shine.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">📱</div>
+            <div class="feature-content">
+              <h3 class="feature-title">Mobile Responsive</h3>
+              <p class="feature-description">Your blog looks perfect on any device, from desktop to mobile.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-content">
+              <h3 class="feature-title">Secure & Reliable</h3>
+              <p class="feature-description">Built on robust infrastructure with security and performance in mind.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section class="about-section">
+    <div class="about-content centered">
+      <h2 class="section-title">Built for Creators</h2>
+      <p class="section-description centered-text">
+        MyBlog is designed by creators, for creators. We understand the challenges of content creation 
+        and have built a platform that addresses your needs.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-number">10K+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">50K+</div>
+          <div class="stat-label">Blog Posts</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">1M+</div>
+          <div class="stat-label">Monthly Views</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Support</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values Section -->
+  <section class="about-section alt-bg">
+    <div class="about-content centered">
+      <h2 class="section-title">Our Values</h2>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-icon">🌱</div>
+          <h3 class="value-title">Innovation</h3>
+          <p class="value-description">We continuously evolve to bring you the latest features and best practices in blogging.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🤝</div>
+          <h3 class="value-title">Community</h3>
+          <p class="value-description">We believe in building connections and fostering a supportive community of creators.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🎯</div>
+          <h3 class="value-title">Focus</h3>
+          <p class="value-description">Your success is our priority. We're dedicated to helping you achieve your blogging goals.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">💡</div>
+          <h3 class="value-title">Simplicity</h3>
+          <p class="value-description">We keep things simple so you can focus on what matters most - creating great content.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="about-cta">
+    <div class="cta-content">
+      <h2 class="cta-title">Ready to Start Your Blog?</h2>
+      <p class="cta-description">Join thousands of creators sharing their stories on MyBlog</p>
+      <div class="cta-buttons">
+        {% if user.is_authenticated %}
+          <a href="{% url 'newblog' %}" class="btn-primary">Create Your First Post</a>
+          <a href="{% url 'signedhome' %}" class="btn-secondary">Explore Blogs</a>
+        {% else %}
+          <a href="{% url 'signup' %}" class="btn-primary">Get Started</a>
+          <a href="{% url 'login' %}" class="btn-secondary">Log In</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+

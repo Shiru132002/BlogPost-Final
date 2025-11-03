@@ -1,0 +1,167 @@
+{% extends 'user/design.html' %}
+{% load static %}
+
+{% block title %}My Blog - Home{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="wp-hero">
+  <div class="wp-hero-container">
+    <div class="wp-hero-content">
+      <div class="wp-hero-text">
+        <h1 class="wp-hero-title">Blog with the best</h1>
+        <p class="wp-hero-subtitle">More bloggers and independent creators choose our platform. Tap into intuitive, flexible tools that put writers, bloggers, and creators first.</p>
+        <div class="wp-hero-buttons">
+          <a href="{% url 'signup' %}" class="wp-button-primary">Start a blog</a>
+          <a href="{% url 'login' %}" class="wp-button-secondary">Log in</a>
+        </div>
+      </div>
+      <div class="wp-hero-image">
+        <img src="{% static 'image/Messenger_creation_245EC0C1-56CE-4465-B66E-677BF774944B.jpeg' %}" alt="Blog Hero" class="wp-hero-img">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Section 1 -->
+<section class="wp-feature-section">
+  <div class="wp-section-container">
+    <div class="wp-feature-grid">
+      <div class="wp-feature-item">
+        <h2 class="wp-feature-title">Simple, meet flexible.</h2>
+        <p class="wp-feature-description">Whatever you're publishing. Whoever your audience is. We make it simple to get started. And easy to expand your site as your audience grows.</p>
+        <a href="{% url 'signup' %}" class="wp-button-primary">Start a blog</a>
+      </div>
+      <div class="wp-feature-image">
+        <img src="{% static 'image/Messenger_creation_AE4FD640-16A2-4CC4-96EC-C8CD03357C6D.jpeg' %}" alt="Blog Design" class="wp-feature-img">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Feature Highlights -->
+<section class="wp-highlights">
+  <div class="wp-section-container">
+    <div class="wp-highlight-grid">
+      <div class="wp-highlight-item">
+        <div class="wp-highlight-icon">📝</div>
+        <h3 class="wp-highlight-title">Blog beautifully</h3>
+        <p class="wp-highlight-text">Customize your blog's look and feel in a couple of clicks with beautifully designed themes. Bring your writing to life with magical drag-and-drop layouts.</p>
+      </div>
+      <div class="wp-highlight-item">
+        <div class="wp-highlight-icon">✏️</div>
+        <h3 class="wp-highlight-title">Edit easily</h3>
+        <p class="wp-highlight-text">From simple and clean to glossy magazine – whatever your publishing style, the intuitive editor adapts to you. Drag, drop, and easily swap out your menu.</p>
+      </div>
+      <div class="wp-highlight-item">
+        <div class="wp-highlight-icon">📤</div>
+        <h3 class="wp-highlight-title">Share anything, simply</h3>
+        <p class="wp-highlight-text">From video to audio, stories to GIFs, bring it all together—right from where you write. And with plenty of storage for every type of media.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Latest Posts Section -->
+<section class="wp-posts-section">
+  <div class="wp-section-container">
+    <h2 class="wp-section-title">Latest Posts</h2>
+    <div class="wp-posts-grid">
+      {% if latest_posts %}
+        {% for post in latest_posts %}
+        <article class="wp-post-card" data-post-url="{% if user.is_authenticated %}{% url 'blog_detail' post.id %}{% else %}{% url 'login' %}{% endif %}" data-requires-auth="{% if user.is_authenticated %}false{% else %}true{% endif %}">
+          <div class="wp-post-image">
+            {% if post.image %}
+              <img src="{{ post.image.url }}" alt="{{ post.title }}">
+            {% elif post.image_url %}
+              <img src="{{ post.image_url }}" alt="{{ post.title }}">
+            {% else %}
+              <img src="{% static 'image/eugene.jpeg' %}" alt="{{ post.title }}">
+            {% endif %}
+          </div>
+          <div class="wp-post-info">
+            <span class="wp-post-category">{{ post.category|default:"Blog" }}</span>
+            <h3 class="wp-post-title">
+              <a href="{% if user.is_authenticated %}{% url 'blog_detail' post.id %}{% else %}{% url 'login' %}{% endif %}" class="post-title-link">{{ post.title }}</a>
+            </h3>
+            <p class="wp-post-excerpt">{{ post.content|truncatewords:20|striptags }}</p>
+            <div class="wp-post-meta">
+              <span>{{ post.created_at|date:"M j, Y" }}</span>
+              <span>•</span>
+              <span>By {{ post.author.first_name|default:post.author.username }}</span>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <!-- Sample posts -->
+        <article class="wp-post-card" data-post-url="{% url 'login' %}" data-requires-auth="true">
+          <div class="wp-post-image">
+            <img src="{% static 'image/eugene.jpeg' %}" alt="Featured Post">
+          </div>
+          <div class="wp-post-info">
+            <span class="wp-post-category">Technology</span>
+            <h3 class="wp-post-title">
+              <a href="{% url 'login' %}" class="post-title-link">The Future of AI in 2025</a>
+            </h3>
+            <p class="wp-post-excerpt">Explore the cutting-edge advancements in artificial intelligence and how they're shaping our world.</p>
+            <div class="wp-post-meta">
+              <span>Jan 15, 2025</span>
+              <span>•</span>
+              <span>By John Doe</span>
+            </div>
+          </div>
+        </article>
+        
+        <article class="wp-post-card" data-post-url="{% url 'login' %}" data-requires-auth="true">
+          <div class="wp-post-image">
+            <img src="{% static 'image/Messenger_creation_33F62C9C-A1C8-4C70-8647-E4F9A7D03C2F.jpeg' %}" alt="Travel Destinations">
+          </div>
+          <div class="wp-post-info">
+            <span class="wp-post-category">Travel</span>
+            <h3 class="wp-post-title">
+              <a href="{% url 'login' %}" class="post-title-link">Top 10 Travel Destinations for 2025</a>
+            </h3>
+            <p class="wp-post-excerpt">Discover the most stunning travel destinations that should be on your bucket list this year.</p>
+            <div class="wp-post-meta">
+              <span>Jan 13, 2025</span>
+              <span>•</span>
+              <span>By Alex Cruz</span>
+            </div>
+          </div>
+        </article>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="wp-cta-section">
+  <div class="wp-section-container">
+    <h2 class="wp-cta-title">Join the millions of creators publishing with us.</h2>
+    <p class="wp-cta-subtitle">Build your blog—and your audience—with intuitive tools. Built on lightning-fast, seriously secure, hassle-free hosting.</p>
+    <a href="{% url 'signup' %}" class="wp-button-primary wp-button-large">Start a blog</a>
+  </div>
+</section>
+
+<!-- Login Prompt Modal -->
+<div id="loginModal" class="wp-modal">
+  <div class="wp-modal-content">
+    <span class="wp-modal-close" id="closeModalBtn">&times;</span>
+    <h2>Login Required</h2>
+    <p>Please log in to read this blog post.</p>
+    <div class="wp-modal-buttons">
+      <a href="{% url 'login' %}" class="wp-button wp-button-primary">Login</a>
+      <a href="{% url 'signup' %}" class="wp-button wp-button-secondary">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'home.js' %}" defer></script>
+
+{% endblock %}
